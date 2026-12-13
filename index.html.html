@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de la tercera ley de la termodinámica</title>
+<style>
+:root{--bg:#0b1220;--panel:#121e32;--panel2:#182842;--text:#edf4ff;--muted:#a9bad2;--blue:#55b7ff;--cyan:#66e0d0;--line:#2c4160}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(145deg,#09111f,#10233d);color:var(--text);line-height:1.5}
+main{max-width:1000px;margin:auto;padding:24px 16px 42px}
+header{text-align:center;padding:22px 10px 18px}
+.tag{display:inline-block;color:#9edcff;border:1px solid #32648d;border-radius:999px;padding:5px 12px;font-size:.85rem}
+h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.12;margin:15px 0 10px}
+header p{color:var(--muted);max-width:700px;margin:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:rgba(18,30,50,.96);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 35px #0003}
+.card h2{font-size:1.15rem;margin:0 0 14px}
+.temp{font-size:clamp(2.5rem,8vw,4rem);font-weight:700;color:var(--cyan);letter-spacing:-2px}
+.unit{color:var(--muted);font-size:1rem;letter-spacing:0}
+input[type=range]{width:100%;accent-color:var(--blue);margin:18px 0 8px}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+button{background:#203b5d;border:1px solid #41668e;color:var(--text);padding:9px 13px;border-radius:10px;cursor:pointer;font-weight:600}
+button:hover{background:#2b527d}
+button:focus,input:focus{outline:2px solid var(--cyan);outline-offset:3px}
+.metric{font-size:2rem;font-weight:700;color:var(--blue);margin:4px 0}
+.small{font-size:.88rem;color:var(--muted)}
+.bar{height:13px;background:#26364e;border-radius:99px;overflow:hidden;margin:12px 0}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .2s}
+.status{padding:11px 13px;border-radius:11px;background:#102b3b;border:1px solid #24546a;color:#bceeff;margin-top:12px}
+canvas{width:100%;height:230px;background:#0c1728;border-radius:12px;display:block}
+.explain{margin-top:16px}
+.explain p{color:#d4e0f0}
+.formula{font-family:Georgia,serif;text-align:center;font-size:1.45rem;background:#0d192b;border-radius:12px;padding:14px;margin:14px 0}
+footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:20px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.card{padding:17px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <span class="tag">Física · Termodinámica</span>
+ <h1>Simulador de la tercera ley de la termodinámica</h1>
+ <p>Explora qué ocurre con la entropía de un cristal perfecto cuando su temperatura se acerca al cero absoluto.</p>
+</header>
+
+<section class="grid">
+ <article class="card">
+  <h2>1. Control de temperatura</h2>
+  <div class="temp"><span id="tempValue">300</span> <span class="unit">K</span></div>
+  <label for="temperature">Mueve el control para enfriar o calentar la sustancia:</label>
+  <input id="temperature" type="range" min="0" max="300" step="1" value="300">
+  <div class="scale"><span>0 K · cero absoluto</span><span>300 K</span></div>
+  <div class="buttons">
+   <button type="button" id="cool">Enfriar</button>
+   <button type="button" id="heat">Calentar</button>
+   <button type="button" id="reset">Reiniciar</button>
+  </div>
+  <p class="small">Temperatura expresada en kelvin (K). El cero absoluto equivale a −273,15 °C.</p>
+ </article>
+ <article class="card">
+  <h2>2. Entropía relativa (modelo ilustrativo)</h2>
+  <div class="metric"><span id="entropyValue">100</span><span class="unit"> %</span></div>
+  <div class="bar"><span id="entropyBar"></span></div>
+  <p id="status" class="status" aria-live="polite">A 300 K, la entropía relativa del modelo está en su valor máximo.</p>
+  <p class="small">El porcentaje compara el valor del modelo con el valor a 300 K; no representa una medición de una sustancia real.</p>
+ </article>
+</section>
+
+<section class="card explain">
+ <h2>3. Gráfica: temperatura y entropía</h2>
+ <canvas id="chart" width="900" height="300" aria-label="Gráfica de entropía relativa frente a temperatura"></canvas>
+ <p class="small">La curva usa una aproximación didáctica S ∝ T³ para ilustrar el comportamiento de un sólido a temperaturas muy bajas. No es una ley universal para todos los materiales ni para todo el intervalo de temperaturas.</p>
+</section>
+
+<section class="card explain">
+ <h2>4. ¿Qué nos enseña la tercera ley?</h2>
+ <p>La tercera ley establece que la entropía de un cristal perfecto se aproxima a cero cuando su temperatura se acerca al cero absoluto (0 K), si el cristal tiene un único estado fundamental.</p>
+ <div class="formula">T → 0 K &nbsp; ⇒ &nbsp; S → 0</div>
+ <p><strong>Importante:</strong> el cero absoluto no puede alcanzarse mediante un número finito de procesos físicos. Por eso, al enfriar una sustancia podemos acercarnos cada vez más a 0 K, pero no llegar exactamente a esa temperatura.</p>
+ <p id="interpretation"><strong>Observa:</strong> mueve el control de temperatura y mira cómo cambia la entropía relativa.</p>
+</section>
+<footer>Recurso educativo interactivo · Modelo simplificado para aprender la tercera ley de la termodinámica.</footer>
+</main>
+<script>
+const slider=document.getElementById('temperature');
+const tempValue=document.getElementById('tempValue');
+const entropyValue=document.getElementById('entropyValue');
+const entropyBar=document.getElementById('entropyBar');
+const status=document.getElementById('status');
+const interpretation=document.getElementById('interpretation');
+const canvas=document.getElementById('chart');
+const ctx=canvas.getContext('2d');
+
+function entropy(t){return Math.pow(t/300,3)*100;}
+function drawChart(current){
+ const w=canvas.width,h=canvas.height,pad={l:65,r:25,t:20,b:48};
+ ctx.clearRect(0,0,w,h);
+ ctx.strokeStyle='#344966';ctx.lineWidth=1;ctx.fillStyle='#b7c8df';ctx.font='15px Arial';
+ for(let i=0;i<=4;i++){
+  const y=pad.t+(h-pad.t-pad.b)*i/4;
+  ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();
+  ctx.fillText(String(100-i*25),18,y+5);
+ }
+ for(let i=0;i<=3;i++){
+  const x=pad.l+(w-pad.l-pad.r)*i/3;
+  ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,h-pad.b);ctx.stroke();
+  ctx.fillText(String(i*100),x-10,h-18);
+ }
+ ctx.fillText('Entropía relativa (%)',pad.l,14);
+ ctx.fillText('Temperatura (K)',w/2-65,h-3);
+ ctx.strokeStyle='#66e0d0';ctx.lineWidth=4;ctx.beginPath();
+ for(let t=0;t<=300;t++){
+  const x=pad.l+(w-pad.l-pad.r)*t/300;
+  const y=h-pad.b-(h-pad.t-pad.b)*entropy(t)/100;
+  if(t===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+ }
+ ctx.stroke();
+ const x=pad.l+(w-pad.l-pad.r)*current/300;
+ const y=h-pad.b-(h-pad.t-pad.b)*entropy(current)/100;
+ ctx.fillStyle='#55b7ff';ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();
+}
+function update(){
+ const t=Number(slider.value),s=entropy(t);
+ tempValue.textContent=t;
+ entropyValue.textContent=s.toFixed(1);
+ entropyBar.style.width=s+'%';
+ if(t===0){
+  status.textContent='El modelo llega a S = 0 en el límite de 0 K. En la práctica, el cero absoluto no se alcanza.';
+  interpretation.innerHTML='<strong>Observa:</strong> el modelo representa el límite teórico para un cristal perfecto; no significa que podamos enfriar una muestra real hasta 0 K.';
+ }else if(t<=30){
+  status.textContent='La temperatura está muy cerca de 0 K y la entropía relativa del modelo es muy pequeña.';
+  interpretation.innerHTML='<strong>Observa:</strong> al acercarse a 0 K, la entropía del cristal perfecto tiende a cero.';
+ }else if(t<150){
+  status.textContent='Al bajar la temperatura, disminuye la entropía relativa del modelo.';
+  interpretation.innerHTML='<strong>Observa:</strong> continúa enfriando y compara cómo baja la entropía.';
+ }else{
+  status.textContent='A esta temperatura, la entropía relativa del modelo es mayor que a temperaturas más bajas.';
+  interpretation.innerHTML='<strong>Observa:</strong> al aumentar la temperatura, aumenta la entropía en este modelo.';
+ }
+ drawChart(t);
+}
+slider.addEventListener('input',update);
+document.getElementById('cool').addEventListener('click',()=>{slider.value=Math.max(0,Number(slider.value)-10);update();});
+document.getElementById('heat').addEventListener('click',()=>{slider.value=Math.min(300,Number(slider.value)+10);update();});
+document.getElementById('reset').addEventListener('click',()=>{slider.value=300;update();});
+update();
+</script>
+</body>
+</html>
